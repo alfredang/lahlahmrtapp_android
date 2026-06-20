@@ -132,7 +132,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## Deployment
 
-This is a native Android project. Release distribution should be handled through Android Studio or Gradle after configuring a local signing key.
+This is a native Android project. Release distribution is handled through the Google Play Console using a signed Android App Bundle (`./gradlew bundleRelease`) and Google Play App Signing.
+
+Google Play store listing assets (app icon, feature graphic, and phone screenshots) are kept in [`play-assets/`](play-assets/).
 
 Local signing files are intentionally ignored by Git:
 
