@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -24,6 +25,7 @@ import com.tertiaryinfotech.sgmrt.viewmodel.JourneyPlannerViewModel
 private enum class AppTab(val label: String) {
     Route("Route"),
     Map("Map"),
+    About("About"),
 }
 
 @Composable
@@ -45,6 +47,12 @@ fun SGMRTApp(viewModel: JourneyPlannerViewModel = viewModel()) {
                     icon = { Icon(Icons.Filled.Map, contentDescription = null) },
                     label = { Text(AppTab.Map.label) },
                 )
+                NavigationBarItem(
+                    selected = selectedTab == AppTab.About,
+                    onClick = { selectedTab = AppTab.About },
+                    icon = { Icon(Icons.Filled.Info, contentDescription = null) },
+                    label = { Text(AppTab.About.label) },
+                )
             }
         },
     ) { padding ->
@@ -57,6 +65,7 @@ fun SGMRTApp(viewModel: JourneyPlannerViewModel = viewModel()) {
             when (selectedTab) {
                 AppTab.Route -> JourneyPlannerScreen(viewModel = viewModel)
                 AppTab.Map -> PdfMapScreen()
+                AppTab.About -> AboutScreen()
             }
         }
     }

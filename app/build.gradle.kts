@@ -21,7 +21,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.tertiaryinfotech.sgmrt"
+        applicationId = "com.tertiaryinfotech.sgmrtplanner"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -64,6 +64,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
