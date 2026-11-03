@@ -78,7 +78,7 @@ fun JourneyPlannerScreen(viewModel: JourneyPlannerViewModel, modifier: Modifier 
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = "SG MRT",
+            text = "MRT Route Planner",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
         )
@@ -335,7 +335,7 @@ private fun LiveServiceCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Radio, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(8.dp))
-                Text("Live LTA context", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Live service info", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
                 if (isLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
             }

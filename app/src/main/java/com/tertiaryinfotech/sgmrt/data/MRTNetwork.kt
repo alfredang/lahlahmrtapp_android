@@ -7,6 +7,7 @@ import com.tertiaryinfotech.sgmrt.model.TrackEdge
 class MRTNetwork {
     val stations: List<Station>
     val adjacency: Map<String, List<TrackEdge>>
+    val lineStations: Map<MRTLine, List<String>>
 
     init {
         val builder = NetworkBuilder()
@@ -53,14 +54,17 @@ class MRTNetwork {
 
         stations = builder.stationsByName.values.sortedBy { it.name }
         adjacency = builder.adjacency
+        lineStations = builder.lineStations
     }
 }
 
 private class NetworkBuilder {
     val stationsByName = mutableMapOf<String, Station>()
     val adjacency = mutableMapOf<String, MutableList<TrackEdge>>()
+    val lineStations = linkedMapOf<MRTLine, List<String>>()
 
     fun add(line: MRTLine, names: List<String>) {
+        lineStations[line] = names
         names.forEach { name ->
             val existing = stationsByName[name]
             val lines = existing?.lines.orEmpty() + line

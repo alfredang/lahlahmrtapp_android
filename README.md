@@ -1,6 +1,6 @@
 <div align="center">
 
-# SGMRT Android
+# MRT Route Planner (Android)
 
 [![Android](https://img.shields.io/badge/Android-26%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
@@ -21,7 +21,7 @@
 
 ## About
 
-SGMRT Android is a native Android version of `alfredang/sgmrtapp`. It helps commuters plan the shortest route between Singapore MRT stations, view route timing and transfers, and browse a bundled MRT map PDF inside the app.
+SGMRT Android is a native Android version of `alfredang/sgmrtapp`. It helps commuters plan the shortest route between Singapore MRT stations, view route timing and transfers, and browse every MRT line and its stations in the app. Independent app — not affiliated with LTA, SMRT or SBS Transit.
 
 Key features:
 
@@ -48,7 +48,7 @@ Key features:
 ```text
 +-------------------------------------------------------------+
 |                         Compose UI                          |
-|  SGMRTApp, JourneyPlannerScreen, PdfMapScreen               |
+|  SGMRTApp, JourneyPlannerScreen, LinesScreen                |
 +------------------------------+------------------------------+
                                |
 +------------------------------v------------------------------+
@@ -64,7 +64,7 @@ Key features:
                                |
 +------------------------------v------------------------------+
 |                         Resources                           |
-|  singapore_mrt_map.pdf, app icon, Android resources          |
+|  app icon, Android resources                                   |
 +-------------------------------------------------------------+
 ```
 
@@ -84,7 +84,6 @@ sgmrtapp/
 |       |   `-- viewmodel/
 |       `-- res/
 |           |-- drawable/
-|           |-- raw/singapore_mrt_map.pdf
 |           `-- values/
 |-- gradle/libs.versions.toml
 |-- build.gradle.kts

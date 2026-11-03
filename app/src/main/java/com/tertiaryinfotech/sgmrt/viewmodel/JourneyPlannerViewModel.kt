@@ -10,7 +10,6 @@ import com.tertiaryinfotech.sgmrt.model.CrowdDensity
 import com.tertiaryinfotech.sgmrt.model.RouteResult
 import com.tertiaryinfotech.sgmrt.model.Station
 import com.tertiaryinfotech.sgmrt.model.TrainServiceAlert
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -73,26 +72,24 @@ class JourneyPlannerViewModel(application: Application) : AndroidViewModel(appli
         val route = _uiState.value.route ?: return
         viewModelScope.launch {
             _uiState.update { it.copy(isLoadingLiveData = true, errorMessage = null) }
-            try {
-                val alerts = async { client.fetchTrainServiceAlerts() }
-                val routeLines = route.steps.map { it.line }.toSet().take(3)
-                val crowds = routeLines.flatMap { line ->
-                    runCatching { client.fetchCrowdDensity(line) }.getOrDefault(emptyList())
-                }
-                _uiState.update {
-                    it.copy(
-                        alerts = alerts.await(),
-                        crowdDensity = crowds,
-                        isLoadingLiveData = false,
-                    )
-                }
-            } catch (_: Exception) {
-                _uiState.update {
-                    it.copy(
-                        errorMessage = "Live LTA data could not be loaded. Route estimates are still available.",
-                        isLoadingLiveData = false,
-                    )
-                }
+            // Each request is caught on its own: a failed live-data call (offline, DNS, HTTP
+            // error) must never take the app down — route estimates work without it.
+            val alerts = runCatching { client.fetchTrainServiceAlerts() }
+            val routeLines = route.steps.map { it.line }.toSet().take(3)
+            val crowds = routeLines.flatMap { line ->
+                runCatching { client.fetchCrowdDensity(line) }.getOrDefault(emptyList())
+            }
+            _uiState.update {
+                it.copy(
+                    alerts = alerts.getOrDefault(emptyList()),
+                    crowdDensity = crowds,
+                    errorMessage = if (alerts.isFailure) {
+                        "Live service data could not be loaded. Route estimates are still available."
+                    } else {
+                        null
+                    },
+                    isLoadingLiveData = false,
+                )
             }
         }
     }

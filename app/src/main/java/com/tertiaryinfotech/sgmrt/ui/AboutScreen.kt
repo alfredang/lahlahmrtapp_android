@@ -24,7 +24,8 @@ import com.tertiaryinfotech.sgmrt.BuildConfig
 fun AboutScreen() {
     val context = LocalContext.current
     val open: (String) -> Unit = { url ->
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        // No browser installed (some review devices) must not crash the app.
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
     }
 
     Column(
@@ -35,14 +36,20 @@ fun AboutScreen() {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "SG MRT",
+            text = "MRT Route Planner",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = "Plan journeys across the Singapore MRT and LRT network, " +
-                "with fares, travel times and interchange details.",
+            text = "Plan journeys across Singapore's MRT network, " +
+                "with estimated travel times and interchange details.",
             style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            text = "Independent app. Not affiliated with, endorsed by, or operated by " +
+                "LTA, SMRT or SBS Transit.",
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
         )
 
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -56,19 +63,14 @@ fun AboutScreen() {
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = "Train service information is derived from the Singapore Land " +
-                        "Transport Authority (LTA) DataMall.",
+                    text = "Data: LTA DataMall. Live train service alerts and platform crowd " +
+                        "levels come from the Land Transport Authority's open data service. " +
+                        "Route times are estimates calculated in the app.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                TextButton(
-                    onClick = { open("https://datamall.lta.gov.sg/content/datamall/en.html") },
-                ) {
+                TextButton(onClick = { open("https://datamall.lta.gov.sg") }) {
                     Text("datamall.lta.gov.sg")
                 }
-                Text(
-                    text = "This app is not affiliated with or endorsed by LTA.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
             }
         }
 

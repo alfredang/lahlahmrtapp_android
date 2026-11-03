@@ -24,7 +24,7 @@ import com.tertiaryinfotech.sgmrt.viewmodel.JourneyPlannerViewModel
 
 private enum class AppTab(val label: String) {
     Route("Route"),
-    Map("Map"),
+    Lines("Lines"),
     About("About"),
 }
 
@@ -42,10 +42,10 @@ fun SGMRTApp(viewModel: JourneyPlannerViewModel = viewModel()) {
                     label = { Text(AppTab.Route.label) },
                 )
                 NavigationBarItem(
-                    selected = selectedTab == AppTab.Map,
-                    onClick = { selectedTab = AppTab.Map },
+                    selected = selectedTab == AppTab.Lines,
+                    onClick = { selectedTab = AppTab.Lines },
                     icon = { Icon(Icons.Filled.Map, contentDescription = null) },
-                    label = { Text(AppTab.Map.label) },
+                    label = { Text(AppTab.Lines.label) },
                 )
                 NavigationBarItem(
                     selected = selectedTab == AppTab.About,
@@ -64,7 +64,7 @@ fun SGMRTApp(viewModel: JourneyPlannerViewModel = viewModel()) {
         ) {
             when (selectedTab) {
                 AppTab.Route -> JourneyPlannerScreen(viewModel = viewModel)
-                AppTab.Map -> PdfMapScreen()
+                AppTab.Lines -> LinesScreen(network = viewModel.network)
                 AppTab.About -> AboutScreen()
             }
         }

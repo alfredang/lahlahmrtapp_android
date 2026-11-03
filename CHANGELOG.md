@@ -1,7 +1,23 @@
 # Changelog
 
-All notable changes to SGMRT Singapore MRT Planner are documented here.
+All notable changes to MRT Route Planner (formerly SGMRT Singapore MRT Planner) are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com).
+
+## [1.1] — 2026-11-04 · versionCode 2
+
+### Fixed
+- App no longer crashes on open when live LTA data can't be fetched (offline, DNS failure,
+  HTTP error). The alerts request ran in an `async` child whose failure escaped the
+  surrounding `try/catch`; each live-data call is now caught on its own and the route planner
+  keeps working with a notice.
+- Opening an About link no longer crashes on devices without a browser.
+
+### Changed
+- Renamed to **MRT Route Planner** and added an independence notice: not affiliated with,
+  endorsed by, or operated by LTA, SMRT or SBS Transit (Play Impersonation policy).
+- Replaced the bundled LTA System Map PDF with an in-app **Lines** tab listing every line and
+  its stations, drawn from the app's own network data.
+- About screen data credit now reads "Data: LTA DataMall" with a link to datamall.lta.gov.sg.
 
 ## [1.0] — 2026-09-12 · versionCode 1
 
