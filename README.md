@@ -10,9 +10,11 @@
 
 **Native Android MRT route planner for Singapore, built with Kotlin and Jetpack Compose.**
 
+<p><a href="https://play.google.com/store/apps/details?id=com.tertiaryinfotech.sgmrtplanner"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80"></a></p>
+
 [![Get it on Google Play](https://img.shields.io/badge/Get%20it%20on-Google%20Play-414141?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.tertiaryinfotech.sgmrtplanner)
 
-**[Get it on Google Play →](https://play.google.com/store/apps/details?id=com.tertiaryinfotech.sgmrtplanner)** (v1.1 in review)
+**[Get it on Google Play →](https://play.google.com/store/apps/details?id=com.tertiaryinfotech.sgmrtplanner)**
 
 [Report Bug](https://github.com/alfredang/sgmrtapp_android/issues) |
 [Request Feature](https://github.com/alfredang/sgmrtapp_android/issues)
