@@ -10,6 +10,10 @@
 
 **Native Android MRT route planner for Singapore, built with Kotlin and Jetpack Compose.**
 
+[![Get it on Google Play](https://img.shields.io/badge/Get%20it%20on-Google%20Play-414141?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.tertiaryinfotech.sgmrtplanner)
+
+**[Get it on Google Play →](https://play.google.com/store/apps/details?id=com.tertiaryinfotech.sgmrtplanner)** (v1.1 in review)
+
 [Report Bug](https://github.com/alfredang/sgmrtapp_android/issues) |
 [Request Feature](https://github.com/alfredang/sgmrtapp_android/issues)
 
@@ -17,11 +21,13 @@
 
 ## Screenshot
 
-![Screenshot](screenshot.png)
+| Route | Lines | About |
+|---|---|---|
+| ![Route](play-assets/screens/01-route.png) | ![Lines](play-assets/screens/02-lines.png) | ![About](play-assets/screens/03-about.png) |
 
 ## About
 
-SGMRT Android is a native Android version of `alfredang/sgmrtapp`. It helps commuters plan the shortest route between Singapore MRT stations, view route timing and transfers, and browse every MRT line and its stations in the app. Independent app — not affiliated with LTA, SMRT or SBS Transit.
+MRT Route Planner is a native Android version of `alfredang/sgmrtapp`. It helps commuters plan the shortest route between Singapore MRT stations, view route timing and transfers, and browse every MRT line and its stations in the app. Independent app — not affiliated with LTA, SMRT or SBS Transit.
 
 Key features:
 
