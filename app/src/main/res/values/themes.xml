@@ -1,7 +1,9 @@
 <resources>
+    <!-- Light only, like the rest of the app. -->
     <style name="Theme.SGMRT" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:statusBarColor">#F7F8FA</item>
+        <item name="android:statusBarColor">@color/paper</item>
         <item name="android:navigationBarColor">#FFFFFF</item>
     </style>
 </resources>

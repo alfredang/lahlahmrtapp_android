@@ -25,6 +25,8 @@ class LTADataMallClient(context: Context) {
         appInfo.metaData?.getString("com.tertiaryinfotech.sgmrt.LTA_ACCOUNT_KEY").orEmpty()
     }
 
+    val hasKey: Boolean get() = accountKey.isNotBlank()
+
     suspend fun fetchTrainServiceAlerts(): List<TrainServiceAlert> = withContext(Dispatchers.IO) {
         val root = JSONObject(get("$baseUrl/TrainServiceAlerts"))
         val value = root.optJSONObject("value") ?: JSONObject()

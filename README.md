@@ -1,6 +1,8 @@
 <div align="center">
 
-# MRT Route Planner (Android)
+<img src="play-assets/icon-512.png" alt="LahLah MRT icon" width="112">
+
+# LahLah MRT (Android)
 
 [![Android](https://img.shields.io/badge/Android-26%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
@@ -8,7 +10,7 @@
 [![Gradle](https://img.shields.io/badge/Gradle-Android%20Plugin%208.13.0-02303A?logo=gradle&logoColor=white)](https://gradle.org/)
 [![License](https://img.shields.io/badge/License-Not%20specified-lightgrey)](#license)
 
-**Native Android MRT route planner for Singapore, built with Kotlin and Jetpack Compose.**
+**Plan a Singapore MRT trip, watch your train move along the route, and get an alarm when you reach your stop.**
 
 <p><a href="https://play.google.com/store/apps/details?id=com.tertiaryinfotech.sgmrtplanner"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80"></a></p>
 
@@ -16,29 +18,29 @@
 
 **[Get it on Google Play →](https://play.google.com/store/apps/details?id=com.tertiaryinfotech.sgmrtplanner)**
 
-[Report Bug](https://github.com/alfredang/sgmrtapp_android/issues) |
-[Request Feature](https://github.com/alfredang/sgmrtapp_android/issues)
+[Report Bug](https://github.com/alfredang/lahlahmrtapp_android/issues) |
+[Request Feature](https://github.com/alfredang/lahlahmrtapp_android/issues)
 
 </div>
 
-## Screenshot
+## Screenshots
 
-| Route | Lines | About |
-|---|---|---|
-| ![Route](play-assets/screens/01-route.png) | ![Lines](play-assets/screens/02-lines.png) | ![About](play-assets/screens/03-about.png) |
+| Route | On the way | Arrival alarm | Map | Lines |
+|---|---|---|---|---|
+| ![](play-assets/screenshots/01-route.png) | ![](play-assets/screenshots/02-riding.png) | ![](play-assets/screenshots/03-alarm.png) | ![](play-assets/screenshots/04-map.png) | ![](play-assets/screenshots/05-lines.png) |
 
 ## About
 
-MRT Route Planner is a native Android version of `alfredang/sgmrtapp`. It helps commuters plan the shortest route between Singapore MRT stations, view route timing and transfers, and browse every MRT line and its stations in the app. Independent app — not affiliated with LTA, SMRT or SBS Transit.
+LahLah MRT is the Android version of [LahLah MRT for iPhone and iPad](https://github.com/alfredang/lahlahmrtapp). Routing runs entirely on the phone; there is no account and no server of ours. Independent app: not affiliated with, endorsed by, or operated by LTA, SMRT or SBS Transit.
 
-Key features:
+- **Nearest station filled in.** The start is set to the MRT station closest to you.
+- **Route planning** across 149 stations on six lines, with time, stops and changes.
+- **Live train on the map.** Tap Start journey and the train moves along your route, corrected by GPS where there is a signal and by running time in the tunnels.
+- **Arrival alarm** that rings at your destination, also when the phone is locked.
+- **Network map** you can zoom, and a list of every line and station.
+- **Train service alerts and crowd levels** from LTA DataMall (optional, needs a key).
 
-- Shortest-route planning between Singapore MRT stations
-- Estimated journey time, station count, and transfer count
-- Route step breakdown by MRT line
-- Optional LTA DataMall train service alerts and passenger crowd density
-- Bundled Singapore MRT map PDF rendered in-app
-- Two-tab Jetpack Compose UI for route planning and map browsing
+The network includes the closed Circle Line loop (July 2026) and Bedok South, Sungei Bedok and Xilin (December 2026). LRT lines are not included.
 
 ## Tech Stack
 
@@ -47,55 +49,32 @@ Key features:
 | Language | Kotlin 2.0.21 |
 | UI | Jetpack Compose, Material 3 |
 | Android | Android Gradle Plugin 8.13.0, minSdk 26, targetSdk 36 |
-| Async | Kotlin coroutines |
-| Data | In-app MRT network model, optional LTA DataMall API |
-| Assets | Bundled Singapore MRT map PDF |
+| Journey | Location foreground service, `LocationManager` (no Play Services) |
+| Data | MRT network in code, optional LTA DataMall API |
+| Tests | JUnit 4 |
 
 ## Architecture
 
 ```text
-+-------------------------------------------------------------+
-|                         Compose UI                          |
-|  SGMRTApp, JourneyPlannerScreen, LinesScreen                |
-+------------------------------+------------------------------+
-                               |
-+------------------------------v------------------------------+
-|                      ViewModel Layer                         |
-|  JourneyPlannerViewModel manages selected stations, route,   |
-|  live LTA state, loading, and error state.                   |
-+------------------------------+------------------------------+
-                               |
-+------------------------------v------------------------------+
-|                     Domain and Data Layer                    |
-|  MRTNetwork, RoutePlanner, MRTModels, LTADataMallClient      |
-+------------------------------+------------------------------+
-                               |
-+------------------------------v------------------------------+
-|                         Resources                           |
-|  app icon, Android resources                                   |
-+-------------------------------------------------------------+
+ui/         Compose screens: Route, Lines, Map, About
+   |
+viewmodel/  JourneyPlannerViewModel: chosen stations, route, live LTA data
+   |
+ride/       Ride + RideService: the running journey, train position, arrival alarm
+   |
+data/       MRTNetwork, RoutePlanner, StationCoordinates, LocationSource, LTADataMallClient
 ```
 
 ## Project Structure
 
 ```text
-sgmrtapp/
-|-- app/
-|   |-- build.gradle.kts
-|   `-- src/main/
-|       |-- AndroidManifest.xml
-|       |-- java/com/tertiaryinfotech/sgmrt/
-|       |   |-- MainActivity.kt
-|       |   |-- data/
-|       |   |-- model/
-|       |   |-- ui/
-|       |   `-- viewmodel/
-|       `-- res/
-|           |-- drawable/
-|           `-- values/
-|-- gradle/libs.versions.toml
-|-- build.gradle.kts
-|-- settings.gradle.kts
+.
+|-- app/src/main/java/com/tertiaryinfotech/sgmrt/   # data, model, ride, ui, viewmodel
+|-- app/src/test/                                   # network, routing and journey tests
+|-- play-assets/                                    # Play Store icon, graphics, screenshots
+|-- scripts/play_release.py                         # Google Play release
+|-- store/listing.json                              # Play Store listing text
+|-- CHANGELOG.md
 `-- README.md
 ```
 
@@ -117,7 +96,7 @@ sdk.dir=/Users/your-user/Library/Android/sdk
 LTA_ACCOUNT_KEY=
 ```
 
-Set `LTA_ACCOUNT_KEY` to an LTA DataMall account key to enable live alerts and crowd density. The route planner and bundled map work without it.
+Set `LTA_ACCOUNT_KEY` to an LTA DataMall account key to enable live alerts and crowd density. Everything else works without it.
 
 ### Build
 
@@ -137,11 +116,15 @@ app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+### Test
+
+```bash
+./gradlew :app:testDebugUnitTest
+```
+
 ## Deployment
 
-This is a native Android project. Release distribution is handled through the Google Play Console using a signed Android App Bundle (`./gradlew bundleRelease`) and Google Play App Signing.
-
-Google Play store listing assets (app icon, feature graphic, and phone screenshots) are kept in [`play-assets/`](play-assets/).
+Build the signed App Bundle with `./gradlew :app:bundleRelease`, then publish it with `scripts/play_release.py --track production` (add `--dry-run` to check first). The release notes come from the top entry of [`CHANGELOG.md`](CHANGELOG.md), the listing text from [`store/listing.json`](store/listing.json) and the graphics from [`play-assets/`](play-assets/).
 
 Local signing files are intentionally ignored by Git:
 
@@ -167,6 +150,5 @@ No license has been specified yet.
 
 ## Acknowledgements
 
-- Singapore MRT data model and route-planning logic from the SGMRT project
 - LTA DataMall for optional live service and crowd data
 - Android, Kotlin, and Jetpack Compose open-source ecosystems

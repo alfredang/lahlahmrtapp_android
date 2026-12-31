@@ -24,8 +24,8 @@ android {
         applicationId = "com.tertiaryinfotech.sgmrtplanner"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
         vectorDrawables { useSupportLibrary = true }
         manifestPlaceholders["ltaAccountKey"] = localProperties.getProperty("LTA_ACCOUNT_KEY", "")
     }
@@ -81,5 +81,6 @@ dependencies {
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.kotlinx.coroutines.android)
 
+    testImplementation(libs.junit)
     debugImplementation(libs.androidx.ui.tooling)
 }

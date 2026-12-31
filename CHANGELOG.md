@@ -1,7 +1,17 @@
 # Changelog
 
-All notable changes to MRT Route Planner (formerly SGMRT Singapore MRT Planner) are documented here.
+All notable changes to LahLah MRT (MRT Route Planner in 1.1, SGMRT Singapore MRT Planner in 1.0) are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com).
+
+## [1.2] — 2026-12-31 · versionCode 3
+
+- New name and look: MRT Route Planner is now LahLah MRT
+- Arrival alarm: tap Start journey and the phone rings when you reach your stop, also when it is locked
+- Watch your train move along the route on the map
+- The start is filled in with your nearest station
+- Latest network: the full Circle Line loop, Bedok South, Sungei Bedok and Xilin
+- Zoomable map of the whole network
+- More realistic travel times
 
 ## [1.1] — 2026-11-04 · versionCode 2
 

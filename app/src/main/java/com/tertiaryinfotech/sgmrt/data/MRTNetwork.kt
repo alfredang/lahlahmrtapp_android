@@ -3,11 +3,20 @@ package com.tertiaryinfotech.sgmrt.data
 import com.tertiaryinfotech.sgmrt.model.MRTLine
 import com.tertiaryinfotech.sgmrt.model.Station
 import com.tertiaryinfotech.sgmrt.model.TrackEdge
+import kotlin.math.max
+import kotlin.math.roundToInt
 
+/**
+ * The MRT network as open to passengers on 26 December 2026: the Circle Line loop (12 July 2026) and
+ * Bedok South, Sungei Bedok and Xilin (26 December 2026) are included. Keep it the same as MRTNetwork.swift on iOS.
+ */
 class MRTNetwork {
     val stations: List<Station>
     val adjacency: Map<String, List<TrackEdge>>
-    val lineStations: Map<MRTLine, List<String>>
+    /** Stations in running order for each line. The Changi Airport branch is part of the East West Line. */
+    val lineStations: Map<MRTLine, List<Station>>
+    /** Each line's track as station ids, for drawing. The Circle Line passes Promenade twice, closing its loop. */
+    val tracks: List<Pair<MRTLine, List<String>>>
 
     init {
         val builder = NetworkBuilder()
@@ -35,51 +44,63 @@ class MRTNetwork {
             "Dakota", "Paya Lebar", "MacPherson", "Tai Seng", "Bartley", "Serangoon", "Lorong Chuan",
             "Bishan", "Marymount", "Caldecott", "Botanic Gardens", "Farrer Road", "Holland Village",
             "Buona Vista", "one-north", "Kent Ridge", "Haw Par Villa", "Pasir Panjang", "Labrador Park",
-            "Telok Blangah", "HarbourFront"
+            "Telok Blangah", "HarbourFront", "Keppel", "Cantonment", "Prince Edward Road", "Marina Bay",
+            "Bayfront", "Promenade"
         ))
-        builder.add(MRTLine.CEL, listOf("Promenade", "Bayfront", "Marina Bay"))
         builder.add(MRTLine.DTL, listOf(
             "Bukit Panjang", "Cashew", "Hillview", "Hume", "Beauty World", "King Albert Park", "Sixth Avenue",
             "Tan Kah Kee", "Botanic Gardens", "Stevens", "Newton", "Little India", "Rochor", "Bugis",
             "Promenade", "Bayfront", "Downtown", "Telok Ayer", "Chinatown", "Fort Canning", "Bencoolen",
             "Jalan Besar", "Bendemeer", "Geylang Bahru", "Mattar", "MacPherson", "Ubi", "Kaki Bukit",
-            "Bedok North", "Bedok Reservoir", "Tampines West", "Tampines", "Tampines East", "Upper Changi", "Expo"
+            "Bedok North", "Bedok Reservoir", "Tampines West", "Tampines", "Tampines East", "Upper Changi", "Expo",
+            "Xilin", "Sungei Bedok"
         ))
         builder.add(MRTLine.TEL, listOf(
             "Woodlands North", "Woodlands", "Woodlands South", "Springleaf", "Lentor", "Mayflower", "Bright Hill",
             "Upper Thomson", "Caldecott", "Stevens", "Napier", "Orchard Boulevard", "Orchard", "Great World",
             "Havelock", "Outram Park", "Maxwell", "Shenton Way", "Marina Bay", "Gardens by the Bay",
-            "Tanjong Rhu", "Katong Park", "Tanjong Katong", "Marine Parade", "Marine Terrace", "Siglap", "Bayshore"
+            "Tanjong Rhu", "Katong Park", "Tanjong Katong", "Marine Parade", "Marine Terrace", "Siglap", "Bayshore",
+            "Bedok South", "Sungei Bedok"
         ))
 
         stations = builder.stationsByName.values.sortedBy { it.name }
         adjacency = builder.adjacency
-        lineStations = builder.lineStations
+        lineStations = builder.lineOrder.mapValues { (_, names) -> names.map(builder.stationsByName::getValue) }
+        tracks = builder.tracks
     }
 }
 
 private class NetworkBuilder {
     val stationsByName = mutableMapOf<String, Station>()
     val adjacency = mutableMapOf<String, MutableList<TrackEdge>>()
-    val lineStations = linkedMapOf<MRTLine, List<String>>()
+    val lineOrder = sortedMapOf<MRTLine, Set<String>>()
+    val tracks = mutableListOf<Pair<MRTLine, List<String>>>()
 
     fun add(line: MRTLine, names: List<String>) {
-        lineStations[line] = names
+        tracks += line to names.map(::stationId)
+        val owner = if (line == MRTLine.CGL) MRTLine.EWL else line
+        lineOrder[owner] = lineOrder[owner].orEmpty() + names
         names.forEach { name ->
-            val existing = stationsByName[name]
-            val lines = existing?.lines.orEmpty() + line
+            val lines = stationsByName[name]?.lines.orEmpty() + line
             stationsByName[name] = Station(id = stationId(name), name = name, lines = lines)
         }
         names.zipWithNext().forEach { (from, to) ->
-            addEdge(from, to, line)
-            addEdge(to, from, line)
+            addEdge(stationId(from), stationId(to), line)
+            addEdge(stationId(to), stationId(from), line)
         }
     }
 
     private fun addEdge(from: String, to: String, line: MRTLine) {
-        val minutes = if (from == "Changi Airport" || to == "Changi Airport") 6 else 2
-        adjacency.getOrPut(stationId(from)) { mutableListOf() }
-            .add(TrackEdge(stationId(from), stationId(to), line, minutes))
+        adjacency.getOrPut(from) { mutableListOf() }.add(TrackEdge(from, to, line, minutes(from, to)))
+    }
+
+    /**
+     * Running time including the stop: about 2 minutes between city stations, more on the long gaps
+     * (Yio Chu Kang to Khatib, Expo to Changi Airport).
+     */
+    private fun minutes(from: String, to: String): Int {
+        val metres = stationCoordinates.getValue(from).distanceTo(stationCoordinates.getValue(to))
+        return max(2, (0.5 + 1.2 * metres / 1000).roundToInt())
     }
 }
 

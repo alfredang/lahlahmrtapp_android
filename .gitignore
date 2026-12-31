@@ -21,3 +21,5 @@ app/build/
 
 # Source material the project was derived from — not ours to republish.
 **/reference/
+
+__pycache__/

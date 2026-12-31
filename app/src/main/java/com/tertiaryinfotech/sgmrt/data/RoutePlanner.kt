@@ -5,89 +5,81 @@ import com.tertiaryinfotech.sgmrt.model.RouteResult
 import com.tertiaryinfotech.sgmrt.model.RouteStep
 import com.tertiaryinfotech.sgmrt.model.Station
 import com.tertiaryinfotech.sgmrt.model.TrackEdge
+import java.util.PriorityQueue
+
+/** Minutes to change trains. */
+const val TRANSFER_PENALTY = 4
 
 class RoutePlanner(private val network: MRTNetwork) {
-    private val transferPenalty = 4
+    private val stationsById = network.stations.associateBy { it.id }
 
     fun shortestRoute(origin: Station, destination: Station): RouteResult? {
         if (origin.id == destination.id) {
-            return RouteResult(listOf(origin), emptyList(), 0, 0)
+            return RouteResult(listOf(origin), emptyList(), 0, 0, listOf(0), listOf(0))
         }
 
-        val frontier = mutableListOf(State(origin.id, null, 0))
-        val best = mutableMapOf(StateKey(origin.id, null) to 0)
-        val previous = mutableMapOf<StateKey, Pair<StateKey, TrackEdge>>()
-        var finalKey: StateKey? = null
+        // Dijkstra over track edges, not stations: whether you must change trains depends on where you came from.
+        val frontier = PriorityQueue<Pair<TrackEdge, Int>>(compareBy { it.second })
+        val best = mutableMapOf<TrackEdge, Int>()
+        val previous = mutableMapOf<TrackEdge, TrackEdge>()
+        network.adjacency[origin.id].orEmpty().forEach { edge ->
+            best[edge] = edge.minutes
+            frontier += edge to edge.minutes
+        }
 
+        var last: TrackEdge? = null
         while (frontier.isNotEmpty()) {
-            frontier.sortBy { it.cost }
-            val current = frontier.removeAt(0)
-            val currentKey = StateKey(current.stationId, current.line)
-            if (current.cost != best[currentKey]) continue
-
-            if (current.stationId == destination.id) {
-                finalKey = currentKey
+            val (current, cost) = frontier.remove()
+            if (cost != best[current]) continue
+            if (current.to == destination.id) {
+                last = current
                 break
             }
-
-            network.adjacency[current.stationId].orEmpty().forEach { edge ->
-                val penalty = if (current.line == null || current.line == edge.line) 0 else transferPenalty
-                val nextCost = current.cost + edge.minutes + penalty
-                val nextKey = StateKey(edge.to, edge.line)
-                if (nextCost < best.getOrDefault(nextKey, Int.MAX_VALUE)) {
-                    best[nextKey] = nextCost
-                    previous[nextKey] = currentKey to edge
-                    frontier += State(edge.to, edge.line, nextCost)
+            for (edge in network.adjacency[current.to].orEmpty()) {
+                if (edge.to == current.from) continue
+                val nextCost = cost + edge.minutes + if (mustChange(current, edge)) TRANSFER_PENALTY else 0
+                if (nextCost < best.getOrDefault(edge, Int.MAX_VALUE)) {
+                    best[edge] = nextCost
+                    previous[edge] = current
+                    frontier += edge to nextCost
                 }
             }
         }
 
-        val key = finalKey ?: return null
-        val minutes = best[key] ?: return null
-        val edges = reconstructEdges(key, previous)
-        val stationLookup = network.stations.associateBy { it.id }
-        val routeStations = listOf(origin) + edges.mapNotNull { stationLookup[it.to] }
-        val steps = makeSteps(edges, routeStations)
-        return RouteResult(routeStations, steps, minutes, maxOf(0, steps.size - 1))
+        val end = last ?: return null
+        val edges = generateSequence(end) { previous[it] }.toList().asReversed()
+        return makeResult(origin, edges, best.getValue(end))
     }
 
-    private fun reconstructEdges(
-        finalKey: StateKey,
-        previous: Map<StateKey, Pair<StateKey, TrackEdge>>,
-    ): List<TrackEdge> {
-        var key = finalKey
-        val edges = mutableListOf<TrackEdge>()
-        while (previous[key] != null) {
-            val item = previous.getValue(key)
-            edges += item.second
-            key = item.first
-        }
-        return edges.asReversed()
+    /** True when the rider has to leave the train between two edges that meet at a station. */
+    private fun mustChange(first: TrackEdge, second: TrackEdge): Boolean {
+        if (first.line != second.line) return true
+        // Circle Line trains from Dhoby Ghaut run through Promenade towards Nicoll Highway only, so the
+        // Bayfront side needs a change at Promenade although it is the same line.
+        return first.line == MRTLine.CCL && first.to == "promenade" &&
+            setOf(first.from, second.to) == setOf("esplanade", "bayfront")
     }
 
-    private fun makeSteps(edges: List<TrackEdge>, routeStations: List<Station>): List<RouteStep> {
-        if (edges.isEmpty()) return emptyList()
+    private fun makeResult(origin: Station, edges: List<TrackEdge>, minutes: Int): RouteResult {
+        val stations = listOf(origin) + edges.map { stationsById.getValue(it.to) }
         val steps = mutableListOf<RouteStep>()
-        var currentLine = edges.first().line
-        var currentStations = mutableListOf(routeStations.first())
-        var currentMinutes = 0
+        val arrivals = mutableListOf(0)
+        val departures = mutableListOf(0)
+        var stepStart = 0
+        var stepMinutes = 0
 
         edges.forEachIndexed { index, edge ->
-            val nextStation = routeStations[index + 1]
-            if (edge.line != currentLine) {
-                steps += RouteStep(currentLine, currentStations, currentMinutes)
-                currentLine = edge.line
-                currentStations = mutableListOf(routeStations[index])
-                currentMinutes = 0
+            stepMinutes += edge.minutes
+            val arrival = departures[index] + edge.minutes
+            val changes = index + 1 < edges.size && mustChange(edge, edges[index + 1])
+            arrivals += arrival
+            departures += if (changes) arrival + TRANSFER_PENALTY else arrival
+            if (changes || index + 1 == edges.size) {
+                steps += RouteStep(edge.line, stations.subList(stepStart, index + 2), stepMinutes)
+                stepStart = index + 1
+                stepMinutes = 0
             }
-            currentStations += nextStation
-            currentMinutes += edge.minutes
         }
-
-        steps += RouteStep(currentLine, currentStations, currentMinutes)
-        return steps
+        return RouteResult(stations, steps, minutes, steps.size - 1, arrivals, departures)
     }
 }
-
-private data class State(val stationId: String, val line: MRTLine?, val cost: Int)
-private data class StateKey(val stationId: String, val line: MRTLine?)

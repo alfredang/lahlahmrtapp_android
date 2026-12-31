@@ -1,7 +1,6 @@
 package com.tertiaryinfotech.sgmrt.model
 
 import androidx.compose.ui.graphics.Color
-import java.util.UUID
 
 enum class MRTLine(
     val code: String,
@@ -13,7 +12,6 @@ enum class MRTLine(
     CGL("CGL", "Changi Airport Branch", Color(0xFF058C38)),
     NEL("NEL", "North East Line", Color(0xFF8D31B8)),
     CCL("CCL", "Circle Line", Color(0xFFE88C14)),
-    CEL("CEL", "Circle Line Extension", Color(0xFFE88C14)),
     DTL("DTL", "Downtown Line", Color(0xFF0547AD)),
     TEL("TEL", "Thomson-East Coast Line", Color(0xFF91572E)),
 }
@@ -39,13 +37,16 @@ data class RouteResult(
     val steps: List<RouteStep>,
     val estimatedMinutes: Int,
     val transferCount: Int,
+    /** Minutes from the start until the train reaches each station, one per entry in [stations]. */
+    val arrivals: List<Int>,
+    /** Minutes from the start until the ride leaves each station: later than [arrivals] where you change trains. */
+    val departures: List<Int>,
 )
 
 data class RouteStep(
     val line: MRTLine,
     val stations: List<Station>,
     val minutes: Int,
-    val id: String = UUID.randomUUID().toString(),
 )
 
 data class TrainServiceAlert(
