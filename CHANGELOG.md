@@ -13,6 +13,9 @@ Format: [Keep a Changelog](https://keepachangelog.com).
 - Zoomable map of the whole network
 - More realistic travel times
 
+### Play submission
+- Production, published 2026-12-31.
+
 ## [1.1] — 2026-11-04 · versionCode 2
 
 ### Fixed

@@ -55,7 +55,8 @@ Config and secrets:
 - `AboutScreen` opens links inside `runCatching` because a device with no browser crashed in 1.0.
 - Adding or renaming a station or line is a code change in `MRTNetwork.kt` and `StationCoordinates.kt` (and `MRTLine` in `model/MRTModels.kt` for a new line). Interchanges work only if the station name is spelled identically on every line.
 - The bundled LTA System Map PDF was removed in 1.1. The Map tab draws the network itself and links to LTA's official map. Do not reintroduce the LTA map image or upload anything from `play-assets/obsolete/` (files there are named `OLD_NAME` and `DO_NOT_UPLOAD`).
-- Google Play needs a foreground service declaration (App content) with a public link to a demo video: `play-assets/alarm-demo.mp4` in this repo. Do not move or delete that file.
+- Google Play has a foreground service declaration for the location service (App content, task "Navigation"). Its demo video is `play-assets/alarm-demo.mp4`, linked through jsDelivr at commit `ff50f77`. Keep that commit reachable: do not rewrite the history of `main`.
+- `scripts/play_release.py` refuses a missing foreground service declaration with a 403. A new service type needs the draft route: `--release-status draft --skip-listing`, then open the draft's "Go to declaration" link in the console, then the normal run.
 - The 1.1 rename away from "SGMRT" and the notice "not affiliated with, endorsed by, or operated by LTA, SMRT or SBS Transit" were made for the Play Impersonation policy. Keep the name and notice in the app and the listing.
 - Government data attribution: in the app it is the "Data: LTA DataMall" credit with the `https://datamall.lta.gov.sg` link in `ui/AboutScreen.kt`. In the store listing it is the "Data:" and "Independent app." paragraphs of `store/listing.json`. Graphics are in `play-assets/`.
 - The release build type is not minified. Record each release in `CHANGELOG.md` with `versionName` and `versionCode`.
